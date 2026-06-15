@@ -1,0 +1,39 @@
+name = "fleet-registry-worker"
+main = "src/index.ts"
+compatibility_date = "2026-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+workers_dev = true
+
+# ── KV Namespaces ──────────────────────────────────────────
+# AGENT_REGISTRY: Persisted fleet agent registry
+#   - Key: agent:{name}
+#   - Value: JSON AgentRecord { name, role, url, last_seen, conservation_state, registered_at }
+#
+# Create with:
+#   npx wrangler kv namespace create AGENT_REGISTRY
+# Then paste the returned id below.
+#
+# For local dev without a namespace, the worker falls back to
+# an in-memory store (not persisted across restarts).
+
+[[kv_namespaces]]
+binding = "AGENT_REGISTRY"
+id = "6e8403a7910640669b4eff69b9fe7766"
+preview_id = "6e8403a7910640669b4eff69b9fe7766"
+
+# ── Environment Variables ──────────────────────────────────
+# Set these via `wrangler secret put` for production
+# or via `.dev.vars` for local development
+
+# Registry identity
+# AGENT_NAME = "fleet-registry-worker"
+# AGENT_ROLE = "registry"
+# REGISTRY_URL = "https://fleet-registry.superinstance.dev"
+
+# ── Cron Triggers ──────────────────────────────────────────
+[triggers]
+crons = [
+  # Stale agent cleanup: every 15 minutes
+  "*/15 * * * *",
+]
